@@ -9,3 +9,5 @@ build.log
 local.properties
 # model files are too big for GitHub (download them, see README)
 *.gguf
+# offline speech model (download it, see README)
+app/src/main/assets/vosk/

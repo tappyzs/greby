@@ -50,12 +50,27 @@ static size_t utf8_complete(const std::string & s) {
     return n;
 }
 
-// 0 = ok with images, 1 = ok but no image support, -1 = failed
+// free the loaded model so another one can take its place (only one fits in a 2 GB phone)
+static void unload() {
+    if (g_eyes)  { mtmd_free(g_eyes); g_eyes = nullptr; }
+    if (g_batch) { llama_batch_ext_free(g_batch); g_batch = nullptr; }
+    if (g_smpl)  { llama_sampler_free(g_smpl); g_smpl = nullptr; }
+    if (g_ctx)   { llama_free(g_ctx); g_ctx = nullptr; }
+    if (g_model) { llama_model_free(g_model); g_model = nullptr; }
+    g_vocab = nullptr;
+    g_bytes.clear();
+}
+
+// eyes = "" for text-only models. 0 = ok with images, 1 = ok but no image support, -1 = failed
 extern "C" JNIEXPORT jint JNICALL
 Java_com_tappyzs_greby_MainActivity_nLoad(JNIEnv * env, jclass, jstring jmodel, jstring jeyes, jint threads, jint n_ctx) {
-    if (g_ctx) return g_eyes ? 0 : 1;
-    llama_log_set([](ggml_log_level, const char *, void *) {}, nullptr);
-    llama_backend_init();
+    static bool inited = false;
+    if (!inited) {
+        llama_log_set([](ggml_log_level, const char *, void *) {}, nullptr);
+        llama_backend_init();
+        inited = true;
+    }
+    unload();
 
     const char * path = env->GetStringUTFChars(jmodel, nullptr);
     llama_model_params mp = llama_model_default_params();
@@ -80,13 +95,14 @@ Java_com_tappyzs_greby_MainActivity_nLoad(JNIEnv * env, jclass, jstring jmodel, 
     llama_sampler_chain_add(g_smpl, llama_sampler_init_temp(0.4f));
     llama_sampler_chain_add(g_smpl, llama_sampler_init_dist(LLAMA_DEFAULT_SEED));
 
+    if (env->GetStringUTFLength(jeyes) == 0) return 1;
     const char * eyes = env->GetStringUTFChars(jeyes, nullptr);
     mtmd_context_params ep = mtmd_context_params_default();
     ep.use_gpu = false;
     ep.print_timings = false;
     ep.n_threads = threads;
     ep.warmup = false;          // skip a slow dummy encode at startup
-    ep.image_max_tokens = 128;  // fewer image tokens = faster replies on slow phones
+    ep.image_max_tokens = 256;  // enough detail to read text in photos; live mode sends smaller frames to stay faster
     g_eyes = mtmd_init_from_file(eyes, g_model, ep);
     env->ReleaseStringUTFChars(jeyes, eyes);
     return g_eyes ? 0 : 1;

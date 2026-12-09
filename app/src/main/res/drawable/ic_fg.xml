@@ -1,3 +1,15 @@
+<!-- Greby logo: a friendly white chat bubble with a smiling face. Inside the 66dp adaptive-icon safe zone (21..87). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#ffffff" android:pathData="M54,32a22,22 0,1 0,15.6 37.6L69.6,56H54v8h7.2a12,12 0,1 1,0.4 -16.8l5.8,-5.6A22,22 0,0 0,54 32z"/>
+    <!-- bubble with a little tail -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M43,30 H65 A16,16 0 0 1 81,46 V58 A16,16 0 0 1 65,74 H47 L35,83 L38,73.5 A16,16 0 0 1 27,58 V46 A16,16 0 0 1 43,30 Z"/>
+    <!-- eyes -->
+    <path android:fillColor="#3B2A6B" android:pathData="M42,44 a3.5,3.5 0 0 1 7,0 v6 a3.5,3.5 0 0 1 -7,0 z"/>
+    <path android:fillColor="#3B2A6B" android:pathData="M59,44 a3.5,3.5 0 0 1 7,0 v6 a3.5,3.5 0 0 1 -7,0 z"/>
+    <!-- cheeks -->
+    <path android:fillColor="#66F472B6" android:pathData="M34,58a4,3 0 1,0 8,0a4,3 0 1,0 -8,0z"/>
+    <path android:fillColor="#66F472B6" android:pathData="M66,58a4,3 0 1,0 8,0a4,3 0 1,0 -8,0z"/>
+    <!-- smile -->
+    <path android:strokeColor="#3B2A6B" android:strokeWidth="3.5" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M48,60 Q54,65.5 60,60"/>
 </vector>
