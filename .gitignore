@@ -1,0 +1,11 @@
+# build output
+build/
+.gradle/
+.cxx/
+.kotlin/
+*.apk
+build.log
+# machine-specific
+local.properties
+# model files are too big for GitHub (download them, see README)
+*.gguf

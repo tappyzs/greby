@@ -1,0 +1,381 @@
+<!doctype html>
+<html data-theme="neon"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Greby</title>
+<style>
+:root{--bg:#07070d;--panel:#12121e;--panel2:#191928;--line:#26263d;--text:#ececf7;--dim:#8b8ba8;--a:#a855f7;--b:#22d3ee;--me1:#a855f7;--me2:#6d28d9}
+html[data-theme=sunset]{--a:#f43f5e;--b:#fb923c;--me1:#f43f5e;--me2:#c2410c;--bg:#0d0708;--panel:#1c1114;--panel2:#24161a;--line:#3a2228}
+html[data-theme=matrix]{--a:#22c55e;--b:#a3e635;--me1:#16a34a;--me2:#166534;--bg:#050a06;--panel:#0d1a10;--panel2:#122316;--line:#1d3a23}
+html[data-theme=ocean]{--a:#3b82f6;--b:#2dd4bf;--me1:#2563eb;--me2:#1e40af;--bg:#050a12;--panel:#0d1726;--panel2:#132036;--line:#1f3352}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{height:100%;background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,Roboto,"Segoe UI",sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0}
+#app{position:relative;height:100%;display:flex;flex-direction:column}
+.glow{position:fixed;top:-30%;left:-30%;right:-30%;bottom:-30%;z-index:0;pointer-events:none;
+  background:radial-gradient(circle at 20% 15%,var(--a),transparent 38%),radial-gradient(circle at 85% 85%,var(--b),transparent 38%);
+  opacity:.18;animation:drift 20s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(6%,-5%) rotate(10deg)}}
+
+/* ---------- Greby's face ---------- */
+.face{position:relative;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#fff3,transparent 45%),linear-gradient(135deg,var(--a),var(--b));
+  box-shadow:0 0 22px -4px var(--a);transition:transform .15s}
+.face .eye{position:absolute;top:36%;width:14%;height:22%;background:#fff;border-radius:50%;animation:blink 4.5s infinite}
+.face .eye.l{left:28%}.face .eye.r{right:28%}
+.face .eye:after{content:"";position:absolute;width:55%;height:55%;left:22%;top:30%;background:#14142a;border-radius:50%;transition:transform .3s}
+.face .mouth{position:absolute;left:35%;width:30%;top:64%;height:12%;border:0 solid #fff;border-bottom-width:3px;border-radius:0 0 50% 50%/0 0 100% 100%}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.face.think .eye:after{transform:translate(35%,-35%)}
+.face.think{animation:wobble 1.2s ease-in-out infinite}
+@keyframes wobble{50%{transform:rotate(-7deg)}}
+.face.talk .mouth{animation:talk .28s ease-in-out infinite alternate;background:#14142a;border:2px solid #fff;border-radius:40%}
+@keyframes talk{from{height:6%}to{height:18%}}
+.face.listen{box-shadow:0 0 0 6px rgba(255,255,255,.08),0 0 40px -2px var(--b)}
+.face.wiggle{animation:wiggle .5s}
+@keyframes wiggle{20%{transform:rotate(14deg) scale(1.08)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
+
+/* ---------- header ---------- */
+header{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.35)}
+.hbtn{width:40px;height:40px;border-radius:12px;font-size:19px;display:flex;align-items:center;justify-content:center}
+.hbtn:active{background:var(--panel2)}
+header .face{width:40px;height:40px}
+.title{flex:1;min-width:0}
+.title b{display:block;font-size:18px;letter-spacing:.3px}
+#status{font-size:12px;color:var(--dim);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dot{width:8px;height:8px;border-radius:50%;flex:none;background:#f59e0b;box-shadow:0 0 8px #f59e0b}
+#dot.ok{background:#22c55e;box-shadow:0 0 8px #22c55e}
+#dot.busy{background:var(--b);box-shadow:0 0 8px var(--b);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.3}}
+
+/* ---------- chat ---------- */
+#chat{position:relative;z-index:1;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 12px 8px;display:flex;flex-direction:column}
+.hero{margin:auto;text-align:center;padding:20px 8px}
+.hero .face{width:110px;height:110px;margin:0 auto 16px;box-shadow:0 0 50px -6px var(--a)}
+.hero h1{font-size:26px;line-height:1.25}
+.hero h1 span{background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;color:transparent}
+.hero p{color:var(--dim);font-size:14px;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;font-size:13px}
+.chip:active{border-color:var(--a)}
+.row{display:flex;gap:8px;margin:5px 0;align-items:flex-end;animation:pop .25s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}}
+.row.me{justify-content:flex-end}
+.row .face{width:28px;height:28px;box-shadow:none}
+.msg{max-width:82%;padding:9px 13px;border-radius:18px;white-space:pre-wrap;word-wrap:break-word;-webkit-user-select:text;user-select:text}
+.me .msg{background:linear-gradient(135deg,var(--me1),var(--me2));color:#fff;border-bottom-right-radius:6px}
+.bot .msg{background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:6px}
+.msg img{display:block;max-width:100%;max-height:220px;border-radius:12px;margin-bottom:6px}
+.note{align-self:center;color:var(--dim);font-size:12px;margin:8px 0;padding:4px 12px;border-radius:999px;background:var(--panel)}
+.note.err{color:#fca5a5}
+.dots span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--dim);animation:bounce 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes bounce{30%{transform:translateY(-6px);background:var(--b)}}
+.cursor:after{content:"▋";color:var(--b);animation:pulse .8s infinite;margin-left:1px}
+pre{background:#0006;border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0;overflow-x:auto;font:13px/1.4 monospace;white-space:pre}
+code{background:#0006;border-radius:5px;padding:1px 5px;font:14px monospace}
+#down{position:absolute;right:16px;bottom:84px;z-index:3;width:40px;height:40px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);
+  font-size:18px;display:none;box-shadow:0 6px 18px #0008}
+
+/* ---------- input ---------- */
+footer{position:relative;z-index:2;padding:8px 10px 12px;border-top:1px solid var(--line);background:rgba(0,0,0,.4)}
+#attach{display:none;align-items:center;gap:8px;margin:0 0 8px 4px}
+#attach img{height:56px;border-radius:10px;border:2px solid var(--a)}
+#attach button{width:26px;height:26px;border-radius:50%;background:var(--panel2);font-size:13px}
+.bar{display:flex;gap:8px;align-items:flex-end}
+#cam{width:44px;height:44px;border-radius:50%;background:var(--panel);border:1px solid var(--line);font-size:19px;flex:none}
+#box{flex:1;resize:none;max-height:120px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:22px;padding:10px 16px;font:inherit;outline:none;-webkit-user-select:text;user-select:text}
+#box:focus{border-color:var(--a)}
+#go{width:44px;height:44px;border-radius:50%;color:#fff;font-size:19px;flex:none;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 0 14px -2px var(--a)}
+#go:disabled{opacity:.35;box-shadow:none}
+#go.stop{background:#ef4444;box-shadow:0 0 14px -2px #ef4444}
+
+/* ---------- history drawer ---------- */
+#shade{position:fixed;top:0;left:0;right:0;bottom:0;z-index:10;background:#000a;opacity:0;pointer-events:none;transition:opacity .25s}
+#drawer{position:fixed;top:0;bottom:0;left:0;z-index:11;width:84%;max-width:340px;background:var(--panel);border-right:1px solid var(--line);
+  transform:translateX(-105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+body.drawer #shade{opacity:1;pointer-events:auto}
+body.drawer #drawer{transform:none}
+#drawer h2{padding:18px 16px 10px;font-size:20px;display:flex;align-items:center;gap:10px}
+#drawer h2 .face{width:30px;height:30px}
+#newchat{margin:4px 12px 10px;padding:12px;border-radius:14px;font-weight:600;background:linear-gradient(135deg,var(--a),var(--b));color:#fff}
+#list{flex:1;overflow-y:auto;padding:0 8px 16px}
+.item{display:flex;align-items:center;gap:8px;padding:11px 10px;border-radius:12px;margin:2px 0}
+.item.on{background:var(--panel2);border:1px solid var(--line)}
+.item .t{flex:1;min-width:0}
+.item .t div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.item .t small{color:var(--dim);font-size:12px}
+.item .del{width:34px;height:34px;border-radius:10px;font-size:15px;color:var(--dim)}
+.item .del.sure{background:#ef4444;color:#fff;width:auto;padding:0 10px;font-size:12px}
+.empty{color:var(--dim);text-align:center;font-size:14px;padding:30px 10px}
+
+/* ---------- call screen ---------- */
+#call{position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;display:none;flex-direction:column;align-items:center;padding:36px 20px 40px;
+  background:radial-gradient(circle at 50% 35%,var(--panel2),var(--bg) 70%)}
+body.calling #call{display:flex;animation:pop .3s}
+#call .who{font-size:24px;font-weight:700}
+#timer{color:var(--dim);font-size:14px;margin-top:2px;font-variant-numeric:tabular-nums}
+#call .stage{flex:1;display:flex;align-items:center;justify-content:center}
+#call .face{width:190px;height:190px;box-shadow:0 0 80px -10px var(--a)}
+#cstatus{font-size:15px;color:var(--b);min-height:22px;margin-bottom:10px}
+.cap{width:100%;max-width:420px;min-height:44px;max-height:120px;overflow-y:auto;text-align:center;font-size:15px;padding:4px 8px}
+#youcap{color:var(--dim)}
+.cbtns{display:flex;gap:40px;margin-top:22px}
+.cbtns button{width:66px;height:66px;border-radius:50%;font-size:26px}
+#mic{background:var(--panel2);border:1px solid var(--line)}
+#hang{background:#ef4444;color:#fff;box-shadow:0 0 24px -4px #ef4444}
+#hang span{display:inline-block;transform:rotate(135deg)}
+
+#toast{position:fixed;left:50%;bottom:96px;z-index:30;transform:translate(-50%,20px);opacity:0;transition:all .25s;background:var(--panel2);border:1px solid var(--line);
+  padding:9px 16px;border-radius:999px;font-size:14px;pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.confetti{position:fixed;top:-12px;z-index:40;width:9px;height:14px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head><body>
+<div class="glow"></div>
+<div id="app">
+  <header>
+    <button class="hbtn" id="menu">☰</button>
+    <div class="face" id="hface"><i class="eye l"></i><i class="eye r"></i><i class="mouth"></i></div>
+    <div class="title"><b>Greby</b><div id="status"><span id="dot"></span><span id="st">Starting…</span></div></div>
+    <button class="hbtn" id="callbtn">📞</button>
+    <button class="hbtn" id="themebtn">🎨</button>
+  </header>
+  <main id="chat"></main>
+  <button id="down">↓</button>
+  <footer>
+    <div id="attach"><img id="thumb"><button id="unattach">✕</button></div>
+    <div class="bar">
+      <button id="cam">📷</button>
+      <textarea id="box" rows="1" placeholder="Message Greby…"></textarea>
+      <button id="go" disabled>➤</button>
+    </div>
+  </footer>
+</div>
+
+<div id="shade"></div>
+<aside id="drawer">
+  <h2><div class="face"><i class="eye l"></i><i class="eye r"></i><i class="mouth"></i></div>Chats</h2>
+  <button id="newchat">＋ New chat</button>
+  <div id="list"></div>
+</aside>
+
+<section id="call">
+  <div class="who">Greby</div>
+  <div id="timer">00:00</div>
+  <div class="stage"><div class="face" id="cface"><i class="eye l"></i><i class="eye r"></i><i class="mouth"></i></div></div>
+  <div id="cstatus">Connecting…</div>
+  <div class="cap" id="youcap"></div>
+  <div class="cap" id="botcap"></div>
+  <div class="cbtns"><button id="mic">🎤</button><button id="hang"><span>📞</span></button></div>
+</section>
+<div id="toast"></div>
+
+<script>
+function $(id){return document.getElementById(id);}
+var chat=$('chat'),box=$('box'),go=$('go'),hface=$('hface'),cface=$('cface');
+var ready=false,busy=false,eyes=false,inCall=false,attached=null;
+var chats=[],cur=null;          // cur = the open chat object, null = new unsaved chat
+var botEl=null,botText='',callStart=0,timerT=null,taps=0,tapT=null;
+
+var GREETS=['What are we doing today?','Hey! Ask me anything 👋','Your pocket AI is awake ⚡','Ready when you are 😎','Bored? Let\'s fix that.'];
+var IDEAS=['Tell me a joke','Roast my day 🔥','Give me a fun fact','Write a tiny poem','Make up a riddle','Explain black holes simply','Invent a new snack','Give me a nickname','Rate my vibe today','Tell me a scary story (short)'];
+var POKES=['Hey, that tickles! 😆','Boop! 👉','I\'m awake, I promise 👀','Careful, I bite… bytes 🤖','Again! Again!'];
+var THEMES=['neon','sunset','matrix','ocean'];
+
+function rand(a){return a[Math.floor(Math.random()*a.length)];}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fmt(s){
+  return esc(s).replace(/```[a-zA-Z]*\n?([\s\S]*?)(```|$)/g,function(_,c){return '<pre>'+c+'</pre>';})
+    .replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');
+}
+function faceHTML(){return '<div class="face"><i class="eye l"></i><i class="eye r"></i><i class="mouth"></i></div>';}
+function mood(m){hface.className='face'+(m?' '+m:'');cface.className='face'+(m?' '+m:'');}
+function toast(t){var el=$('toast');el.textContent=t;el.className='show';clearTimeout(el._t);el._t=setTimeout(function(){el.className='';},2200);}
+function setStatus(t,s){$('st').textContent=t;$('dot').className=s||'';}
+function nearBottom(){return chat.scrollHeight-chat.scrollTop-chat.clientHeight<80;}
+function toBottom(force){if(force||nearBottom())chat.scrollTop=chat.scrollHeight;}
+function sync(){
+  go.className=busy?'stop':'';go.textContent=busy?'■':'➤';
+  go.disabled=!ready||(!busy&&!box.value.trim()&&!attached);
+  $('cam').style.display=eyes?'':'none';
+}
+function confetti(){
+  var cs=['#a855f7','#22d3ee','#f43f5e','#facc15','#22c55e','#fb923c'];
+  for(var i=0;i<70;i++){var c=document.createElement('i');c.className='confetti';c.style.left=Math.random()*100+'vw';
+    c.style.background=rand(cs);c.style.animationDuration=(1.6+Math.random()*1.8)+'s';c.style.animationDelay=Math.random()*.4+'s';
+    document.body.appendChild(c);setTimeout(function(x){return function(){x.remove();};}(c),4200);}
+}
+
+// ---------- rendering ----------
+function hero(){
+  chat.innerHTML='';
+  var h=document.createElement('div');h.className='hero';
+  var ideas=IDEAS.slice().sort(function(){return Math.random()-.5;}).slice(0,3);
+  h.innerHTML=faceHTML()+'<h1>'+esc(rand(GREETS)).replace(/^(\S+)/,'<span>$1</span>')+'</h1><p id="heroSub">'+(ready?'Offline · private · all yours':'Getting ready…')+'</p><div class="chips">'+
+    ideas.map(function(i){return '<button class="chip">'+esc(i)+'</button>';}).join('')+'</div>';
+  chat.appendChild(h);
+  h.querySelector('.face').onclick=poke;
+  [].forEach.call(h.querySelectorAll('.chip'),function(c){c.onclick=function(){send(c.textContent);};});
+}
+function addRow(role,text,img){
+  var hero=chat.querySelector('.hero');if(hero)hero.remove();
+  var r=document.createElement('div');r.className='row '+(role==='user'?'me':'bot');
+  r.innerHTML=(role==='user'?'':faceHTML())+'<div class="msg">'+(img?'<img src="'+img+'">':'')+fmt(text||'')+'</div>';
+  chat.appendChild(r);
+  var m=r.querySelector('.msg');
+  if(role!=='user')longPress(m,function(){Greby.say(m.textContent);toast('🔊 Reading it out loud');});
+  return m;
+}
+function note(t,err){var hero=chat.querySelector('.hero');if(hero)hero.remove();var n=document.createElement('div');n.className='note'+(err?' err':'');n.textContent=t;chat.appendChild(n);toBottom(true);}
+function longPress(el,fn){var t;el.addEventListener('touchstart',function(){t=setTimeout(fn,550);});
+  ['touchend','touchmove','touchcancel'].forEach(function(e){el.addEventListener(e,function(){clearTimeout(t);});});}
+function renderChat(){
+  if(!cur||!cur.msgs.length){hero();return;}
+  chat.innerHTML='';
+  cur.msgs.forEach(function(m){addRow(m.role,m.text,m.img);});
+  toBottom(true);
+}
+
+// ---------- history ----------
+function save(){try{Greby.saveChats(JSON.stringify(chats));}catch(e){}}
+function ago(t){var s=(Date.now()-t)/1000;if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';
+  var d=Math.floor(s/86400);return d===1?'yesterday':d+' days ago';}
+function renderList(){
+  var L=$('list');
+  if(!chats.length){L.innerHTML='<div class="empty">No chats yet.<br>Say hi to Greby! 👋</div>';return;}
+  L.innerHTML='';
+  chats.forEach(function(c){
+    var it=document.createElement('div');it.className='item'+(c===cur?' on':'');
+    it.innerHTML='<div class="t"><div>'+esc(c.title)+'</div><small>'+ago(c.updated)+' · '+c.msgs.length+' messages</small></div><button class="del">🗑</button>';
+    it.querySelector('.t').onclick=function(){openChat(c);};
+    var d=it.querySelector('.del');
+    d.onclick=function(){
+      if(!d.classList.contains('sure')){d.classList.add('sure');d.textContent='Delete?';setTimeout(function(){d.classList.remove('sure');d.textContent='🗑';},2500);return;}
+      chats.splice(chats.indexOf(c),1);save();
+      if(c===cur)newChat();
+      renderList();toast('Chat deleted');
+    };
+    L.appendChild(it);
+  });
+}
+function drawer(open){document.body.classList.toggle('drawer',open);if(open)renderList();}
+function guardBusy(){if(busy){toast('Wait for Greby to finish (or tap ■)');return true;}return false;}
+function newChat(){
+  if(guardBusy())return;
+  cur=null;Greby.openChat('[]');hero();drawer(false);
+}
+function openChat(c){
+  if(guardBusy())return;
+  cur=c;Greby.openChat(JSON.stringify(c.msgs));renderChat();drawer(false);
+}
+
+// ---------- sending ----------
+function send(text,fromCall){
+  text=(text===undefined?box.value:text).trim();
+  if(!ready||busy||(!text&&!attached))return;
+  if(text==='/party'){box.value='';confetti();toast('🎉 PARTY MODE 🎉');sync();return;}
+  if(!cur){cur={id:Date.now(),title:(text||'📷 Picture').slice(0,40),updated:Date.now(),msgs:[]};chats.unshift(cur);}
+  var img=attached;
+  cur.msgs.push(img?{role:'user',text:text,img:img}:{role:'user',text:text});
+  addRow('user',text,img);
+  box.value='';box.style.height='';clearAttach(true);
+  busy=true;botText='';
+  botEl=addRow('bot','');botEl.innerHTML='<span class="dots"><span></span><span></span><span></span></span>';
+  toBottom(true);mood('think');setStatus(img?'Looking…':'Thinking…','busy');sync();
+  Greby.send(text,!!fromCall);
+}
+function clearAttach(keep){attached=null;$('attach').style.display='none';if(!keep)Greby.clearImage();sync();}
+
+// ---------- calls from Java ----------
+function onStatus(t){setStatus(t,ready?'busy':'');var s=$('heroSub');if(s&&!ready)s.textContent=t;}
+function onReady(e){ready=true;eyes=e==='eyes';setStatus('Online in your pocket','ok');var s=$('heroSub');if(s)s.textContent='Offline · private · all yours';sync();}
+function onError(t){note(t,true);setStatus('Oops','');if(inCall)$('cstatus').textContent=t;}
+function onImage(url){attached=url;$('thumb').src=url;$('attach').style.display='flex';sync();box.focus();}
+function onToken(t){
+  if(!botEl)return;
+  if(!botText)mood('talk');
+  botText+=t;botEl.innerHTML=fmt(botText);botEl.classList.add('cursor');
+  if(inCall)$('botcap').textContent=botText;
+  toBottom();
+}
+function onDone(){
+  if(botEl){
+    botEl.classList.remove('cursor');
+    if(!botText.trim())botEl.innerHTML='<i style="color:var(--dim)">(…no words came out 🤐)</i>';
+  }
+  if(cur){cur.msgs.push({role:'bot',text:botText.trim()});cur.updated=Date.now();
+    chats.sort(function(a,b){return b.updated-a.updated;});save();}
+  if(/🎉|party|congrat/i.test(botText))confetti();
+  botEl=null;busy=false;setStatus('Online in your pocket','ok');sync();
+  if(!inCall)mood('');
+  else if(spokeEarly){spokeEarly=false;onSpeakDone();}
+}
+var spokeEarly=false; // speech finished before the reply did (e.g. no voice installed)
+function onBack(){
+  if(inCall){hangUp();return true;}
+  if(document.body.classList.contains('drawer')){drawer(false);return true;}
+  return false;
+}
+
+// ---------- voice call ----------
+function startCall(){if(!ready){toast('Greby is still waking up…');return;}if(guardBusy())return;Greby.startCall();}
+function onCallStarted(x){
+  inCall=true;document.body.classList.add('calling');
+  $('youcap').textContent='';$('botcap').textContent='';$('cstatus').textContent='Say hi!';
+  callStart=Date.now();clearInterval(timerT);
+  timerT=setInterval(function(){var s=Math.floor((Date.now()-callStart)/1000);$('timer').textContent=('0'+Math.floor(s/60)).slice(-2)+':'+('0'+s%60).slice(-2);},500);
+  if(x==='no-voice')toast('No voice installed: Greby will answer in text');
+  Greby.listen();
+}
+function onListening(){if(!inCall)return;mood('listen');$('cstatus').textContent='Listening… 👂';}
+function onLevel(db){if(!inCall||busy)return;var s=1+Math.max(0,Math.min(10,parseFloat(db)))/40;cface.style.transform='scale('+s+')';}
+function onPartial(t){if(inCall)$('youcap').textContent='“'+t+'”';}
+function onThinking(){if(inCall){$('cstatus').textContent='Hmm…';mood('think');cface.style.transform='';}}
+function onHeard(t){
+  if(!inCall)return;
+  cface.style.transform='';
+  if(!t.trim()){setTimeout(function(){if(inCall&&!busy)Greby.listen();},300);return;}
+  $('youcap').textContent='“'+t+'”';$('botcap').textContent='';$('cstatus').textContent='Thinking… 🤔';
+  send(t,true);
+}
+function onSpeaking(){if(inCall){$('cstatus').textContent='Speaking… 🗣️';mood('talk');}}
+function onSpeakDone(){if(!inCall)return;if(busy){spokeEarly=true;return;}mood('');$('cstatus').textContent='Your turn';Greby.listen();}
+function onVoiceError(t){toast(t);if(inCall){$('cstatus').textContent=t;mood('');}else note(t,true);}
+function hangUp(){
+  inCall=false;Greby.endCall();clearInterval(timerT);
+  document.body.classList.remove('calling');cface.style.transform='';mood('');
+  if(busy)Greby.stop();
+  toast('Call ended · '+$('timer').textContent);
+}
+
+// ---------- wiring ----------
+function poke(){
+  var f=this;f.classList.remove('wiggle');void f.offsetWidth;f.classList.add('wiggle');
+  taps++;clearTimeout(tapT);tapT=setTimeout(function(){taps=0;},1500);
+  if(taps>=5){taps=0;confetti();toast('You found the secret! 🎉');}else toast(rand(POKES));
+}
+hface.onclick=poke;cface.onclick=poke;
+$('menu').onclick=function(){drawer(true);};
+$('shade').onclick=function(){drawer(false);};
+$('newchat').onclick=newChat;
+$('callbtn').onclick=startCall;
+$('hang').onclick=hangUp;
+$('mic').onclick=function(){if(!busy){Greby.listen();}};
+$('cam').onclick=function(){Greby.pickImage();};
+$('unattach').onclick=function(){clearAttach(false);};
+$('themebtn').onclick=function(){
+  var t=THEMES[(THEMES.indexOf(document.documentElement.getAttribute('data-theme'))+1)%THEMES.length];
+  document.documentElement.setAttribute('data-theme',t);try{localStorage.theme=t;}catch(e){}toast('Theme: '+t);
+};
+go.onclick=function(){busy?Greby.stop():send();};
+box.oninput=function(){box.style.height='';box.style.height=Math.min(box.scrollHeight,120)+'px';sync();};
+box.onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}};
+chat.onscroll=function(){$('down').style.display=nearBottom()?'none':'block';};
+$('down').onclick=function(){chat.scrollTop=chat.scrollHeight;};
+
+try{var t=localStorage.theme;if(t&&THEMES.indexOf(t)>=0)document.documentElement.setAttribute('data-theme',t);}catch(e){}
+try{chats=JSON.parse(Greby.loadChats())||[];}catch(e){chats=[];}
+hero();sync();
+</script>
+</body></html>
